@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EoS 시스템 · 세화고</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="세화고등학교 EoS 통합 시스템 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EoS 시스템">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #eef1fb; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #1f2340; -webkit-tap-highlight-color: transparent; }
+  #stack { position: fixed; inset: 0; display: none; }
+  #stack iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #stack iframe.layer { animation: up .22s ease-out; box-shadow: 0 -6px 24px rgba(0,0,0,.18); }
+  @keyframes up { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+  #back { position: fixed; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 50; display: none; border: 0; border-radius: 999px; padding: 10px 16px 10px 12px; font-size: 15px; font-weight: 700; color: #fff; background: rgba(49,46,129,.88); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  #help { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; display: none; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(0,0,0,.22); font-size: 14px; line-height: 1.6; }
+  #help .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+  .btn.main { background: #4f46e5; color: #fff; }
+  .btn.sub { background: #eef1fb; color: #3730a3; }
+  #install { min-height: 100%; display: none; align-items: center; justify-content: center; padding: 24px 18px; }
+  .card { background: #fff; border-radius: 22px; max-width: 420px; width: 100%; padding: 28px 22px; box-shadow: 0 10px 40px rgba(49,46,129,.12); text-align: center; }
+  .card img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  .card h1 { font-size: 22px; margin: 16px 0 4px; }
+  .card p { margin: 0 0 18px; color: #5b6080; font-size: 14px; line-height: 1.7; }
+  .card .btn { width: 100%; padding: 14px; font-size: 16px; margin-top: 8px; }
+  .steps { text-align: left; background: #f6f7fd; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.9; margin-top: 12px; display: none; }
+  .steps b { color: #3730a3; }
+  .small { font-size: 12px; color: #8a8fa8; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- 설치 안내(브라우저로 열었을 때) -->
+<div id="install">
+  <div class="card">
+    <img src="icon-192.png" alt="세화고 EoS">
+    <h1>EoS 시스템 앱</h1>
+    <p>세화고등학교 EoS를 앱으로 설치하면<br><b>홈 화면 아이콘</b>으로 바로 열리고<br><b>주소창 없이 전체 화면</b>으로 볼 수 있어요.</p>
+    <button class="btn main" id="btnInstall" style="display:none">📲 앱 설치하기</button>
+    <div class="steps" id="stepsIos">
+      <b>아이폰·아이패드 (사파리)</b><br>
+      ① 아래쪽(또는 위쪽) <b>공유 버튼 ⬆︎</b>을 누르고<br>
+      ② <b>「홈 화면에 추가」</b>를 누른 뒤<br>
+      ③ 오른쪽 위 <b>「추가」</b>를 누르세요.<br>
+      <span style="color:#8a8fa8">※ 카카오톡·네이버 앱 안에서 열었다면 먼저 「Safari로 열기」를 눌러 주세요.</span>
+    </div>
+    <div class="steps" id="stepsAndroid">
+      <b>설치 버튼이 안 보이면 (안드로이드)</b><br>
+      · <b>크롬</b>: 오른쪽 위 <b>⋮ → 「홈 화면에 추가」 또는 「앱 설치」</b><br>
+      · <b>삼성 인터넷</b>: 아래 <b>≡ → 「현재 페이지 추가」 → 「홈 화면」</b><br>
+      <span style="color:#8a8fa8">※ 카카오톡 안에서 열었다면 오른쪽 위 ⋮ → 「다른 브라우저로 열기」를 먼저 눌러 주세요.</span>
+    </div>
+    <button class="btn sub" id="btnWeb">설치 없이 지금 열기</button>
+    <div class="small">학교 계정(sc.gyo6.net)으로 로그인해야 열려요.<br>EoS 공식 앱 주소: <b id="myUrl"></b></div>
+  </div>
+</div>
+
+<div id="stack"></div>
+<button id="back" type="button">‹ 뒤로</button>
+<div id="help">
+  <div id="helpText">화면이 열리지 않나요? 학교 계정 로그인이 안 되어 있거나 인터넷이 느릴 수 있어요.</div>
+  <div class="row">
+    <button class="btn main" id="btnRetry" type="button">🔄 다시 시도</button>
+    <a class="btn sub" id="btnBrowser" target="_blank" rel="noopener">🌐 브라우저에서 열어 로그인</a>
+    <button class="btn sub" id="btnHelpClose" type="button">닫기</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // EoS 웹앱(학교 도메인 주소 — sc.gyo6.net 계정으로 열리게)
+  var EOS = 'https://script.google.com/a/macros/sc.gyo6.net/s/AKfycbwLI7jmRH7P2rBxgy1fBK9GF8EpAzeXvoCDTX-27tI61i70C_8LgdnqHnVIsgBYkrQKkQ/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var 앱으로 = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) || navigator.standalone === true;
+  var q = new URLSearchParams(location.search);
+  var 아이폰 = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('myUrl').textContent = location.host + location.pathname;
+  $('btnBrowser').href = EOS;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  /* ── 설치 안내 ── */
+  var 설치이벤트 = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); 설치이벤트 = e; $('btnInstall').style.display = ''; $('stepsAndroid').style.display = 'none'; });
+  window.addEventListener('appinstalled', function () { $('btnInstall').textContent = '✅ 설치됐어요 — 홈 화면의 「EoS 시스템」을 눌러 주세요'; $('btnInstall').disabled = true; });
+  $('btnInstall').onclick = function () { if (!설치이벤트) return; 설치이벤트.prompt(); 설치이벤트.userChoice.finally(function () { 설치이벤트 = null; }); };
+  $('btnWeb').onclick = function () { 시작(); };
+
+  if (앱으로 || q.get('src') === 'app' || q.get('web') === '1') 시작();
+  else {
+    $('install').style.display = 'flex';
+    if (아이폰) $('stepsIos').style.display = 'block';
+    else setTimeout(function () { if (!설치이벤트) $('stepsAndroid').style.display = 'block'; }, 1500);
+  }
+
+  /* ── EoS 화면 쌓기: 메인 위에 새 화면을 겹쳐 열고, 뒤로(안드로이드 뒤로 버튼·‹ 버튼) 누르면 닫음 ── */
+  var 층 = [], 인사받음 = false, 도움타이머 = null;
+  function 시작() {
+    $('install').style.display = 'none';
+    $('stack').style.display = 'block';
+    if (!층.length) 열기(EOS, false);
+  }
+  function 열기(url, 겹치기) {
+    var f = document.createElement('iframe');
+    f.src = url;
+    f.setAttribute('allow', 'camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; autoplay');
+    f.setAttribute('allowfullscreen', '');
+    if (겹치기) f.className = 'layer';
+    $('stack').appendChild(f);
+    층.push(f);
+    if (겹치기) history.pushState({ 층: 층.length }, '');
+    단추();
+    if (층.length === 1) { 인사받음 = false; clearTimeout(도움타이머); 도움타이머 = setTimeout(function () { if (!인사받음) $('help').style.display = 'block'; }, 20000); }
+  }
+  function 닫기() {
+    if (층.length <= 1) return;
+    var f = 층.pop(); f.remove(); 단추();
+  }
+  function 단추() { $('back').style.display = 층.length > 1 ? 'block' : 'none'; }
+  $('back').onclick = function () { history.back(); };
+  window.addEventListener('popstate', function () { 닫기(); });
+  $('btnRetry').onclick = function () { $('help').style.display = 'none'; 층.forEach(function (f) { f.remove(); }); 층 = []; 열기(EOS, false); };
+  $('btnHelpClose').onclick = function () { $('help').style.display = 'none'; };
+
+  /* ── EoS 화면과 대화: 구글 샌드박스(googleusercontent.com)에서 온 것만 받음 ── */
+  function 우리주소(u) { return typeof u === 'string' && u.indexOf('https://script.google.com/') === 0 && u.indexOf('/exec') > 0; }
+  window.addEventListener('message', function (ev) {
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+    var d = ev.data || {};
+    if (d.eos === 'hello') {
+      인사받음 = true; $('help').style.display = 'none';
+      try { ev.source.postMessage({ eos: 'shell', v: 1 }, ev.origin); } catch (e) {}
+    } else if (d.eos === 'open' && 우리주소(d.url)) {
+      if (d.replace && 층.length) { 층[층.length - 1].src = d.url; }
+      else if (층.length >= 8) { 층[층.length - 1].src = d.url; } // 너무 많이 겹치지 않게
+      else 열기(d.url, true);
+    } else if (d.eos === 'close') {
+      if (층.length > 1) history.back();
+    }
+  });
+
+  window.addEventListener('offline', function () { $('helpText').textContent = '📶 인터넷 연결이 끊겼어요. 연결되면 「다시 시도」를 눌러 주세요.'; $('help').style.display = 'block'; });
+})();
+</script>
+</body>
+</html>
