@@ -95,12 +95,6 @@
   $('btnInstall').onclick = function () { if (!설치이벤트) return; 설치이벤트.prompt(); 설치이벤트.userChoice.finally(function () { 설치이벤트 = null; }); };
   $('btnWeb').onclick = function () { 시작(); };
 
-  if (앱으로 || q.get('src') === 'app' || q.get('web') === '1') 시작();
-  else {
-    $('install').style.display = 'flex';
-    if (아이폰) $('stepsIos').style.display = 'block';
-    else setTimeout(function () { if (!설치이벤트) $('stepsAndroid').style.display = 'block'; }, 1500);
-  }
 
   /* ── EoS 화면 쌓기: 메인 위에 새 화면을 겹쳐 열고, 뒤로(안드로이드 뒤로 버튼·‹ 버튼) 누르면 닫음 ── */
   var 층 = [], 인사받음 = false, 도움타이머 = null;
@@ -148,6 +142,13 @@
     }
   });
 
+  // ⚠️ 첫 화면 결정은 맨 끝에서 — 위의 변수(층 등)가 다 만들어진 뒤에 시작해야 함(2026-12-29 빈 화면 원인)
+  if (앱으로 || q.get('src') === 'app' || q.get('web') === '1') 시작();
+  else {
+    $('install').style.display = 'flex';
+    if (아이폰) $('stepsIos').style.display = 'block';
+    else setTimeout(function () { if (!설치이벤트) $('stepsAndroid').style.display = 'block'; }, 1500);
+  }
   window.addEventListener('offline', function () { $('helpText').textContent = '📶 인터넷 연결이 끊겼어요. 연결되면 「다시 시도」를 눌러 주세요.'; $('help').style.display = 'block'; });
 })();
 </script>
