@@ -136,13 +136,23 @@
     var d = ev.data || {};
     if (d.eos === 'hello') {
       인사받음 = true; $('help').style.display = 'none';
-      try { ev.source.postMessage({ eos: 'shell', v: 1 }, ev.origin); } catch (e) {}
+      try { ev.source.postMessage({ eos: 'shell', v: 2, 설치: !!앱으로, 기기: 아이폰 ? 'iOS' : /Android/i.test(navigator.userAgent) ? 'Android' : 'PC' }, ev.origin); } catch (e) {}
     } else if (d.eos === 'open' && 우리주소(d.url)) {
       if (d.replace && 층.length) { 층[층.length - 1].src = d.url; }
       else if (층.length >= 8) { 층[층.length - 1].src = d.url; } // 너무 많이 겹치지 않게
       else 열기(d.url, true);
     } else if (d.eos === 'badge') {
       알림받기(d);
+    } else if (d.eos === 'pushInfo') { // EoS 메인(PIN 통과 뒤)이 준 푸시 공개키·받을 종류
+      허브 = { 창: ev.source, 출처: ev.origin }; 푸시키 = String(d.키 || ''); 받을종류 = Array.isArray(d.종류) ? d.종류 : null;
+      try { localStorage.setItem('eos_푸시키', 푸시키); } catch (e) {}
+      권한알리기();
+      if (권한() === 'granted') 구독확보(false);
+    } else if (d.eos === 'pushAsk') {
+      허브 = { 창: ev.source, 출처: ev.origin }; 권한알리기();
+    } else if (d.eos === 'pushOn') {
+      허브 = { 창: ev.source, 출처: ev.origin }; if (d.키) 푸시키 = String(d.키);
+      알림켜기(true);
     } else if (d.eos === 'close') {
       if (층.length > 1) history.back();
     }
@@ -156,7 +166,8 @@
     else setTimeout(function () { if (!설치이벤트) $('stepsAndroid').style.display = 'block'; }, 1500);
   }
   /* ── 🔔 앱 알림(2026-12-29): EoS 메인이 알려 주는 안 읽은 수 → 아이콘 숫자, 새로 생긴 알림 → 휴대폰 알림 ── */
-  var 본알림 = {}, 첫보고 = true;
+  var 본알림 = {}, 첫보고 = true, 허브 = null, 푸시키 = '', 받을종류 = null, 푸시켜짐 = false;
+  try { 푸시키 = localStorage.getItem('eos_푸시키') || ''; } catch (e) {}
   try { 본알림 = JSON.parse(localStorage.getItem('eos_본알림') || '{}') || {}; } catch (e) {}
   function 알림받기(d) {
     var 합 = Number(d.합) || 0;
@@ -169,7 +180,11 @@
     알림받기.쪽지 = Number(d.쪽지) || 0;
     var 처음 = 첫보고; 첫보고 = false;
     if (처음) { 알림권유(); return; } // 앱을 열 때 이미 있던 건 알리지 않음
+    if (푸시켜짐) return; // 진짜 푸시가 켜져 있으면 서버가 알려 줌(두 번 울리지 않게)
     if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+    var 받음 = function (k) { return !받을종류 || 받을종류.indexOf(k) >= 0; };
+    새것 = 새것.filter(function (x) { return 받음(x.종류 || '기타'); });
+    if (!받음('쪽지')) 쪽지늘음 = false;
     var 보낼 = 새것.map(function (x) { return { 제목: x.제목 || 'EoS 알림', 내용: x.내용 || '', tag: 'eos-' + x.id }; });
     if (쪽지늘음) 보낼.push({ 제목: '💬 새 쪽지', 내용: '안 읽은 쪽지 ' + 알림받기.쪽지 + '개', tag: 'eos-msg' });
     if (!보낼.length || !navigator.serviceWorker) return;
@@ -183,7 +198,42 @@
     if (나중 && Date.now() - 나중 < 7 * 86400000) return;
     $('notiAsk').style.display = 'block';
   }
-  $('notiYes').onclick = function () { $('notiAsk').style.display = 'none'; try { Notification.requestPermission(); } catch (e) {} };
+  $('notiYes').onclick = function () { $('notiAsk').style.display = 'none'; 알림켜기(false); };
+
+  /* ── 📱 진짜 푸시(2026-12-29): 앱을 닫아 둬도 서버(EoS)가 휴대폰으로 알림을 보냄 — 웹 표준 푸시(VAPID), Firebase 없음 ── */
+  function 지원() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function 권한() { return 'Notification' in window ? Notification.permission : 'unsupported'; }
+  function 허브에(m) { if (!허브) return; try { 허브.창.postMessage(m, 허브.출처); } catch (e) {} }
+  function 권한알리기() { 허브에({ eos: 'pushState', 권한: 권한(), 지원: 지원() }); }
+  function 키바이트(b64) {
+    var s = b64.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a;
+  }
+  function 같은키(sub) {
+    try { var k = new Uint8Array(sub.options.applicationServerKey), m = 키바이트(푸시키); if (k.length !== m.length) return false; for (var i = 0; i < k.length; i++) if (k[i] !== m[i]) return false; return true; } catch (e) { return true; }
+  }
+  function 구독확보(시험) {
+    if (!지원() || !푸시키 || 권한() !== 'granted') { 권한알리기(); return; }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub && 같은키(sub)) return sub;
+        return (sub ? sub.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: 키바이트(푸시키) }); });
+      });
+    }).then(function (sub) {
+      푸시켜짐 = true;
+      허브에({ eos: 'pushSub', 주소: sub.endpoint, 시험: !!시험 });
+      권한알리기();
+    }).catch(function () { 푸시켜짐 = false; 권한알리기(); });
+  }
+  function 알림켜기(시험) {
+    if (!지원()) { 권한알리기(); return; }
+    var p; try { p = Notification.requestPermission(); } catch (e) { p = null; }
+    Promise.resolve(p).then(function () {
+      권한알리기();
+      if (권한() === 'granted') 구독확보(시험);
+      else if (권한() === 'default') $('notiAsk').style.display = 'block'; // 아이폰은 앱 틀의 단추로 직접 눌러야 할 때가 있음
+    });
+  }
   $('notiNo').onclick = function () { $('notiAsk').style.display = 'none'; try { localStorage.setItem('eos_알림권유_나중', String(Date.now())); } catch (e) {} };
 
   window.addEventListener('offline', function () { $('helpText').textContent = '📶 인터넷 연결이 끊겼어요. 연결되면 「다시 시도」를 눌러 주세요.'; $('help').style.display = 'block'; });
