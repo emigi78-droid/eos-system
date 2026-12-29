@@ -34,6 +34,13 @@
   .card .btn { width: 100%; padding: 14px; font-size: 16px; margin-top: 8px; }
   .steps { text-align: left; background: #f6f7fd; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.9; margin-top: 12px; display: none; }
   .steps b { color: #3730a3; }
+  #wait { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; background: #eef1fb; text-align: center; padding: 24px; }
+  #wait img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 6px 18px rgba(0,0,0,.12); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(.94); opacity: .75; } }
+  #wait .t1 { font-size: 17px; font-weight: 700; margin-top: 18px; color: #312e81; }
+  #wait .t2 { font-size: 13px; color: #5b6080; margin-top: 8px; line-height: 1.7; min-height: 44px; }
+  #wait .bar { width: 200px; height: 6px; border-radius: 99px; background: #dfe3f6; margin-top: 14px; overflow: hidden; }
+  #wait .bar i { display: block; height: 100%; width: 0; background: #4f46e5; border-radius: 99px; transition: width .9s linear; }
   .small { font-size: 12px; color: #8a8fa8; margin-top: 16px; line-height: 1.6; }
 </style>
 </head>
@@ -72,6 +79,7 @@
 </div>
 
 <div id="stack"></div>
+<div id="wait"><img src="icon-192.png" alt=""><div class="t1">EoS에 연결하는 중… <span id="waitSec">0</span>초</div><div class="bar"><i id="waitBar"></i></div><div class="t2" id="waitMsg"></div></div>
 <button id="back" type="button">‹ 뒤로</button>
 <div id="notiAsk" style="position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:70;display:none;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.6">
   🔔 <b>새 알림·쪽지를 휴대폰 알림으로 받을까요?</b><br><span style="color:#6b7090;font-size:12px">앱이 열려 있거나 잠깐 내려 둔 동안 새 알림이 오면 알려 드려요. 아이콘에 안 읽은 수도 표시돼요.</span>
@@ -125,11 +133,12 @@
     f.setAttribute('allow', 'camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; autoplay');
     f.setAttribute('allowfullscreen', '');
     if (겹치기) f.className = 'layer';
+    else f.addEventListener('load', function () { setTimeout(function () { if (!인사받음) 기다림끝(); }, 4000); }); // 로그인 화면 등 EoS가 아닌 화면이면 기다림 화면을 걷음
     $('stack').appendChild(f);
     층.push(f);
     if (겹치기) history.pushState({ 층: 층.length }, '');
     단추();
-    if (층.length === 1) { 인사받음 = false; clearTimeout(도움타이머); 도움타이머 = setTimeout(function () { if (!인사받음) $('help').style.display = 'block'; }, 20000); }
+    if (층.length === 1) { 인사받음 = false; clearTimeout(도움타이머); 도움타이머 = setTimeout(function () { if (!인사받음) $('help').style.display = 'block'; }, 20000); 기다림시작(); }
   }
   function 닫기() {
     if (층.length <= 1) return;
@@ -138,8 +147,29 @@
   function 단추() { $('back').style.display = 층.length > 1 ? 'block' : 'none'; }
   $('back').onclick = function () { history.back(); };
   window.addEventListener('popstate', function () { 닫기(); });
-  $('btnRetry').onclick = function () { $('help').style.display = 'none'; 층.forEach(function (f) { f.remove(); }); 층 = []; 열기(EOS, false); };
+  $('btnRetry').onclick = function () { $('help').style.display = 'none'; 기다림.시작 = 0; 층.forEach(function (f) { f.remove(); }); 층 = []; 열기(EOS, false); };
   $('btnHelpClose').onclick = function () { $('help').style.display = 'none'; };
+
+  /* ── ⏳ 연결 기다림 화면(2026-12-30): EoS(구글)가 뜰 때까지 빈 화면 대신 「연결하는 중… n초 · 보통 n초」 ── */
+  var 기다림 = { 시작: 0, 타이머: null };
+  function 보통초() { try { var l = JSON.parse(localStorage.getItem('eos_연결초') || '[]'); if (!l.length) return 0; var s = l.slice().sort(function (a, b) { return a - b; }); return s[Math.floor(s.length / 2)]; } catch (e) { return 0; } }
+  function 기다림시작() {
+    var 보통 = 보통초(); 기다림.시작 = Date.now(); $('wait').style.display = 'flex'; $('waitBar').style.width = '0';
+    clearInterval(기다림.타이머);
+    function 그리기() {
+      var 초 = Math.floor((Date.now() - 기다림.시작) / 1000), 기준 = 보통 || 6;
+      $('waitSec').textContent = 초;
+      $('waitBar').style.width = Math.min(95, Math.round(초 / 기준 * 90)) + '%';
+      $('waitMsg').innerHTML = (보통 ? '보통 <b>' + 보통 + '초</b> 정도 걸려요.' : '처음 접속은 5~10초 걸릴 수 있어요.') + (초 >= Math.max(10, 기준 * 2) ? '<br>접속이 몰려 조금 느려요. 창을 닫지 말고 기다려 주세요 🙏' : '');
+    }
+    그리기(); 기다림.타이머 = setInterval(그리기, 1000);
+  }
+  function 기다림끝() {
+    if ($('wait').style.display === 'none' || !기다림.시작) return;
+    clearInterval(기다림.타이머); $('wait').style.display = 'none';
+    var 초 = Math.max(1, Math.round((Date.now() - 기다림.시작) / 1000)); 기다림.시작 = 0;
+    try { var l = JSON.parse(localStorage.getItem('eos_연결초') || '[]'); l.push(초); localStorage.setItem('eos_연결초', JSON.stringify(l.slice(-7))); } catch (e) {}
+  }
 
   /* ── EoS 화면과 대화: 구글 샌드박스(googleusercontent.com)에서 온 것만 받음 ── */
   function 우리주소(u) { return typeof u === 'string' && u.indexOf('https://script.google.com/') === 0 && u.indexOf('/exec') > 0; }
@@ -147,7 +177,7 @@
     if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
     var d = ev.data || {};
     if (d.eos === 'hello') {
-      인사받음 = true; $('help').style.display = 'none';
+      인사받음 = true; $('help').style.display = 'none'; 기다림끝();
       try { ev.source.postMessage({ eos: 'shell', v: 2, 설치: !!앱으로, 기기: 아이폰 ? 'iOS' : /Android/i.test(navigator.userAgent) ? 'Android' : 'PC' }, ev.origin); } catch (e) {}
     } else if (d.eos === 'open' && 우리주소(d.url)) {
       if (d.replace && 층.length) { 층[층.length - 1].src = d.url; }
