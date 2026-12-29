@@ -66,6 +66,10 @@
 
 <div id="stack"></div>
 <button id="back" type="button">‹ 뒤로</button>
+<div id="notiAsk" style="position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:70;display:none;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.6">
+  🔔 <b>새 알림·쪽지를 휴대폰 알림으로 받을까요?</b><br><span style="color:#6b7090;font-size:12px">앱이 열려 있거나 잠깐 내려 둔 동안 새 알림이 오면 알려 드려요. 아이콘에 안 읽은 수도 표시돼요.</span>
+  <div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn main" id="notiYes" type="button">켜기</button><button class="btn sub" id="notiNo" type="button">나중에</button></div>
+</div>
 <div id="help">
   <div id="helpText">화면이 열리지 않나요? 학교 계정 로그인이 안 되어 있거나 인터넷이 느릴 수 있어요.</div>
   <div class="row">
@@ -137,6 +141,8 @@
       if (d.replace && 층.length) { 층[층.length - 1].src = d.url; }
       else if (층.length >= 8) { 층[층.length - 1].src = d.url; } // 너무 많이 겹치지 않게
       else 열기(d.url, true);
+    } else if (d.eos === 'badge') {
+      알림받기(d);
     } else if (d.eos === 'close') {
       if (층.length > 1) history.back();
     }
@@ -149,6 +155,37 @@
     if (아이폰) $('stepsIos').style.display = 'block';
     else setTimeout(function () { if (!설치이벤트) $('stepsAndroid').style.display = 'block'; }, 1500);
   }
+  /* ── 🔔 앱 알림(2026-12-29): EoS 메인이 알려 주는 안 읽은 수 → 아이콘 숫자, 새로 생긴 알림 → 휴대폰 알림 ── */
+  var 본알림 = {}, 첫보고 = true;
+  try { 본알림 = JSON.parse(localStorage.getItem('eos_본알림') || '{}') || {}; } catch (e) {}
+  function 알림받기(d) {
+    var 합 = Number(d.합) || 0;
+    try { if (navigator.setAppBadge) { if (합 > 0) navigator.setAppBadge(합); else navigator.clearAppBadge(); } } catch (e) {}
+    var 새것 = (d.최근 || []).filter(function (x) { return x.id && !본알림[x.id]; });
+    (d.최근 || []).forEach(function (x) { if (x.id) 본알림[x.id] = Date.now(); });
+    var 키들 = Object.keys(본알림); if (키들.length > 300) 키들.sort(function (a, b) { return 본알림[a] - 본알림[b]; }).slice(0, 키들.length - 300).forEach(function (k) { delete 본알림[k]; });
+    try { localStorage.setItem('eos_본알림', JSON.stringify(본알림)); } catch (e) {}
+    var 쪽지늘음 = typeof 알림받기.쪽지 === 'number' && (Number(d.쪽지) || 0) > 알림받기.쪽지;
+    알림받기.쪽지 = Number(d.쪽지) || 0;
+    var 처음 = 첫보고; 첫보고 = false;
+    if (처음) { 알림권유(); return; } // 앱을 열 때 이미 있던 건 알리지 않음
+    if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+    var 보낼 = 새것.map(function (x) { return { 제목: x.제목 || 'EoS 알림', 내용: x.내용 || '', tag: 'eos-' + x.id }; });
+    if (쪽지늘음) 보낼.push({ 제목: '💬 새 쪽지', 내용: '안 읽은 쪽지 ' + 알림받기.쪽지 + '개', tag: 'eos-msg' });
+    if (!보낼.length || !navigator.serviceWorker) return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      보낼.slice(0, 3).forEach(function (n) { reg.showNotification(n.제목, { body: n.내용, icon: 'icon-192.png', badge: 'icon-192.png', tag: n.tag, renotify: true }); });
+    }).catch(function () {});
+  }
+  function 알림권유() {
+    if (!('Notification' in window) || Notification.permission !== 'default') return;
+    var 나중 = Number(localStorage.getItem('eos_알림권유_나중') || 0);
+    if (나중 && Date.now() - 나중 < 7 * 86400000) return;
+    $('notiAsk').style.display = 'block';
+  }
+  $('notiYes').onclick = function () { $('notiAsk').style.display = 'none'; try { Notification.requestPermission(); } catch (e) {} };
+  $('notiNo').onclick = function () { $('notiAsk').style.display = 'none'; try { localStorage.setItem('eos_알림권유_나중', String(Date.now())); } catch (e) {} };
+
   window.addEventListener('offline', function () { $('helpText').textContent = '📶 인터넷 연결이 끊겼어요. 연결되면 「다시 시도」를 눌러 주세요.'; $('help').style.display = 'block'; });
 })();
 </script>
