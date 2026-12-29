@@ -41,6 +41,8 @@
   #wait .t2 { font-size: 13px; color: #5b6080; margin-top: 8px; line-height: 1.7; min-height: 44px; }
   #wait .bar { width: 200px; height: 6px; border-radius: 99px; background: #dfe3f6; margin-top: 14px; overflow: hidden; }
   #wait .bar i { display: block; height: 100%; width: 0; background: #4f46e5; border-radius: 99px; transition: width .9s linear; }
+  #waitNews { display: none; margin-top: 22px; background: #fff; border-radius: 14px; padding: 12px 16px; max-width: 340px; width: 100%; text-align: left; font-size: 13px; line-height: 1.8; color: #1f2340; box-shadow: 0 6px 20px rgba(49,46,129,.08); }
+  #waitNews b { color: #3730a3; }
   .small { font-size: 12px; color: #8a8fa8; margin-top: 16px; line-height: 1.6; }
 </style>
 </head>
@@ -79,7 +81,7 @@
 </div>
 
 <div id="stack"></div>
-<div id="wait"><img src="icon-192.png" alt=""><div class="t1">EoS에 연결하는 중… <span id="waitSec">0</span>초</div><div class="bar"><i id="waitBar"></i></div><div class="t2" id="waitMsg"></div></div>
+<div id="wait"><img src="icon-192.png" alt=""><div class="t1">EoS에 연결하는 중… <span id="waitSec">0</span>초</div><div class="bar"><i id="waitBar"></i></div><div class="t2" id="waitMsg"></div><div id="waitNews"></div></div>
 <button id="back" type="button">‹ 뒤로</button>
 <div id="notiAsk" style="position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:70;display:none;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.6">
   🔔 <b>새 알림·쪽지를 휴대폰 알림으로 받을까요?</b><br><span style="color:#6b7090;font-size:12px">앱이 열려 있거나 잠깐 내려 둔 동안 새 알림이 오면 알려 드려요. 아이콘에 안 읽은 수도 표시돼요.</span>
@@ -163,12 +165,25 @@
       $('waitMsg').innerHTML = (보통 ? '보통 <b>' + 보통 + '초</b> 정도 걸려요.' : '처음 접속은 5~10초 걸릴 수 있어요.') + (초 >= Math.max(10, 기준 * 2) ? '<br>접속이 몰려 조금 느려요. 창을 닫지 말고 기다려 주세요 🙏' : '');
     }
     그리기(); 기다림.타이머 = setInterval(그리기, 1000);
+    소식그리기();
+  }
+  // 📅 지난번 EoS가 알려 준 「오늘 학교 일정」(학교 전체 공개 일정만) — 날짜가 오늘일 때만 보여 줌
+  function 오늘날짜() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function 소식그리기() {
+    var 칸 = $('waitNews'), 소식 = null;
+    try { 소식 = JSON.parse(localStorage.getItem('eos_오늘소식') || 'null'); } catch (e) {}
+    if (!소식 || 소식.날짜 !== 오늘날짜() || !Array.isArray(소식.줄) || !소식.줄.length) { 칸.style.display = 'none'; return; }
+    칸.textContent = '';
+    var 머리 = document.createElement('b'); 머리.textContent = '📅 오늘 학교 일정'; 칸.appendChild(머리);
+    소식.줄.slice(0, 3).forEach(function (t) { var div = document.createElement('div'); div.textContent = '· ' + String(t); 칸.appendChild(div); });
+    칸.style.display = 'block';
   }
   function 기다림끝() {
-    if ($('wait').style.display === 'none' || !기다림.시작) return;
+    if ($('wait').style.display === 'none' || !기다림.시작) return 0;
     clearInterval(기다림.타이머); $('wait').style.display = 'none';
     var 초 = Math.max(1, Math.round((Date.now() - 기다림.시작) / 1000)); 기다림.시작 = 0;
     try { var l = JSON.parse(localStorage.getItem('eos_연결초') || '[]'); l.push(초); localStorage.setItem('eos_연결초', JSON.stringify(l.slice(-7))); } catch (e) {}
+    return 초;
   }
 
   /* ── EoS 화면과 대화: 구글 샌드박스(googleusercontent.com)에서 온 것만 받음 ── */
@@ -177,8 +192,8 @@
     if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
     var d = ev.data || {};
     if (d.eos === 'hello') {
-      인사받음 = true; $('help').style.display = 'none'; 기다림끝();
-      try { ev.source.postMessage({ eos: 'shell', v: 2, 설치: !!앱으로, 기기: 아이폰 ? 'iOS' : /Android/i.test(navigator.userAgent) ? 'Android' : 'PC' }, ev.origin); } catch (e) {}
+      인사받음 = true; $('help').style.display = 'none'; var 연결초 = 기다림끝();
+      try { ev.source.postMessage({ eos: 'shell', v: 2, 연결초: 연결초, 설치: !!앱으로, 기기: 아이폰 ? 'iOS' : /Android/i.test(navigator.userAgent) ? 'Android' : 'PC' }, ev.origin); } catch (e) {}
     } else if (d.eos === 'open' && 우리주소(d.url)) {
       if (d.replace && 층.length) { 층[층.length - 1].src = d.url; }
       else if (층.length >= 8) { 층[층.length - 1].src = d.url; } // 너무 많이 겹치지 않게
@@ -188,6 +203,7 @@
     } else if (d.eos === 'pushInfo') { // EoS 메인(PIN 통과 뒤)이 준 푸시 공개키·받을 종류
       허브 = { 창: ev.source, 출처: ev.origin }; 푸시키 = String(d.키 || ''); 받을종류 = Array.isArray(d.종류) ? d.종류 : null;
       try { localStorage.setItem('eos_푸시키', 푸시키); } catch (e) {}
+      try { if (d.소식 && typeof d.소식 === 'object') localStorage.setItem('eos_오늘소식', JSON.stringify({ 날짜: String(d.소식.날짜 || ''), 줄: (Array.isArray(d.소식.줄) ? d.소식.줄 : []).slice(0, 3).map(function (x) { return String(x).slice(0, 60); }) })); } catch (e) {}
       권한알리기();
       if (권한() === 'granted') 구독확보(false);
     } else if (d.eos === 'pushAsk') {
