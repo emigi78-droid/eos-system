@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#eef1fb",
-  "theme_color": "#4f46e5",
+  "background_color": "#0D47A1",
+  "theme_color": "#1565C0",
   "related_applications": [{ "platform": "webapp", "url": "https://emigi78-droid.github.io/eos-system/manifest.webmanifest" }],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

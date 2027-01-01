@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EoS 시스템 · 세화고</title>
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#1565C0">
 <meta name="description" content="세화고등학교 EoS 통합 시스템 앱">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -15,34 +15,36 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #eef1fb; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #1f2340; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #EEF3FA; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #1A237E; -webkit-tap-highlight-color: transparent; }
   #stack { position: fixed; inset: 0; display: none; }
   #stack iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
   #stack iframe.layer { animation: up .22s ease-out; box-shadow: 0 -6px 24px rgba(0,0,0,.18); }
   @keyframes up { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
-  #back { position: fixed; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 50; display: none; border: 0; border-radius: 999px; padding: 10px 16px 10px 12px; font-size: 15px; font-weight: 700; color: #fff; background: rgba(49,46,129,.88); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  #back { position: fixed; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 50; display: none; border: 0; border-radius: 999px; padding: 10px 16px 10px 12px; font-size: 15px; font-weight: 700; color: #fff; background: rgba(13,71,161,.88); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
   #help { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; display: none; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(0,0,0,.22); font-size: 14px; line-height: 1.6; }
   #help .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
-  .btn.main { background: #4f46e5; color: #fff; }
-  .btn.sub { background: #eef1fb; color: #3730a3; }
-  #install { min-height: 100%; display: none; align-items: center; justify-content: center; padding: 24px 18px; }
-  .card { background: #fff; border-radius: 22px; max-width: 420px; width: 100%; padding: 28px 22px; box-shadow: 0 10px 40px rgba(49,46,129,.12); text-align: center; }
+  .btn.main { background: #1565C0; color: #fff; }
+  .btn.sub { background: #EEF3FA; color: #0D47A1; }
+  #install { min-height: 100%; display: none; background: linear-gradient(180deg, #1565C0 0, #0D47A1 230px, #EEF3FA 230px); align-items: center; justify-content: center; padding: 24px 18px; }
+  .card { background: #fff; border-radius: 22px; max-width: 420px; width: 100%; padding: 28px 22px; box-shadow: 0 10px 40px rgba(13,71,161,.12); text-align: center; }
   .card img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
-  .card h1 { font-size: 22px; margin: 16px 0 4px; }
-  .card p { margin: 0 0 18px; color: #5b6080; font-size: 14px; line-height: 1.7; }
+  .card h1 { font-size: 22px; margin: 16px 0 4px; color: #0D47A1; }
+  .card p { margin: 0 0 18px; color: #5f6b7a; font-size: 14px; line-height: 1.7; }
   .card .btn { width: 100%; padding: 14px; font-size: 16px; margin-top: 8px; }
-  .steps { text-align: left; background: #f6f7fd; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.9; margin-top: 12px; display: none; }
-  .steps b { color: #3730a3; }
-  #wait { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; background: #eef1fb; text-align: center; padding: 24px; }
-  #wait img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 6px 18px rgba(0,0,0,.12); animation: pulse 1.6s ease-in-out infinite; }
+  .steps { text-align: left; background: #F3F8FE; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.9; margin-top: 12px; display: none; }
+  .steps b { color: #0D47A1; }
+  #wait { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #1565C0, #0D47A1); text-align: center; padding: 24px; }
+  #wait img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.28); animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(.94); opacity: .75; } }
-  #wait .t1 { font-size: 17px; font-weight: 700; margin-top: 18px; color: #312e81; }
-  #wait .t2 { font-size: 13px; color: #5b6080; margin-top: 8px; line-height: 1.7; min-height: 44px; }
-  #wait .bar { width: 200px; height: 6px; border-radius: 99px; background: #dfe3f6; margin-top: 14px; overflow: hidden; }
-  #wait .bar i { display: block; height: 100%; width: 0; background: #4f46e5; border-radius: 99px; transition: width .9s linear; }
-  #waitNews { display: none; margin-top: 22px; background: #fff; border-radius: 14px; padding: 12px 16px; max-width: 340px; width: 100%; text-align: left; font-size: 13px; line-height: 1.8; color: #1f2340; box-shadow: 0 6px 20px rgba(49,46,129,.08); }
-  #waitNews b { color: #3730a3; }
+  #wait .t1 { font-size: 17px; font-weight: 700; margin-top: 18px; color: #fff; }
+  #wait .t2 { font-size: 13px; color: rgba(255,255,255,.85); margin-top: 8px; line-height: 1.7; min-height: 44px; }
+  #wait .t2 b { color: #FFE082; }
+  #wait .brand { color: rgba(255,255,255,.75); font-size: 12px; margin-top: 10px; letter-spacing: .3px; }
+  #wait .bar { width: 200px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.25); margin-top: 14px; overflow: hidden; }
+  #wait .bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .9s linear; }
+  #waitNews { display: none; margin-top: 22px; background: #fff; border-radius: 14px; padding: 12px 16px; max-width: 340px; width: 100%; text-align: left; font-size: 13px; line-height: 1.8; color: #1A237E; box-shadow: 0 6px 20px rgba(13,71,161,.08); }
+  #waitNews b { color: #0D47A1; }
   .small { font-size: 12px; color: #8a8fa8; margin-top: 16px; line-height: 1.6; }
 </style>
 </head>
@@ -81,7 +83,7 @@
 </div>
 
 <div id="stack"></div>
-<div id="wait"><img src="icon-192.png" alt=""><div class="t1">EoS에 연결하는 중… <span id="waitSec">0</span>초</div><div class="bar"><i id="waitBar"></i></div><div class="t2" id="waitMsg"></div><div id="waitNews"></div></div>
+<div id="wait"><img src="icon-192.png" alt=""><div class="brand">세화고등학교 EoS System</div><div class="t1">EoS에 연결하는 중… <span id="waitSec">0</span>초</div><div class="bar"><i id="waitBar"></i></div><div class="t2" id="waitMsg"></div><div id="waitNews"></div></div>
 <button id="back" type="button">‹ 뒤로</button>
 <div id="notiAsk" style="position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:70;display:none;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.6">
   🔔 <b>새 알림·쪽지를 휴대폰 알림으로 받을까요?</b><br><span style="color:#6b7090;font-size:12px">앱이 열려 있거나 잠깐 내려 둔 동안 새 알림이 오면 알려 드려요. 아이콘에 안 읽은 수도 표시돼요.</span>
@@ -142,13 +144,40 @@
     단추();
     if (층.length === 1) { 인사받음 = false; clearTimeout(도움타이머); 도움타이머 = setTimeout(function () { if (!인사받음) $('help').style.display = 'block'; }, 20000); 기다림시작(); }
   }
+  // ⚠️ (2027-01-01) 터치 먹통 고침 — 화면 안의 「닫기」를 누르는 순간(손가락이 아직 닿아 있을 때) 그 화면(iframe)을 바로 지우면,
+  // 안드로이드 크롬이 다음 터치를 이미 사라진 화면으로 계속 보내 메인이 눌리지 않는 일이 가끔 생김.
+  // → 먼저 숨기고 터치를 끊은 뒤, 손을 뗀 다음(0.5초 뒤)에 지우고, 아래 화면을 다시 깨움(초점·다시 그리기)
+  // 같은 자리에서 주소만 바꿀 때 src를 고치면 방문 기록이 하나 더 쌓여 뒤로 버튼이 꼬임 → location.replace(기록 안 남김)
+  function 바꿔열기(f, url) { try { f.contentWindow.location.replace(url); } catch (e) { f.src = url; } }
   function 닫기() {
     if (층.length <= 1) return;
-    var f = 층.pop(); f.remove(); 단추();
+    var f = 층.pop();
+    f.style.pointerEvents = 'none'; f.style.visibility = 'hidden'; f.style.animation = 'none';
+    단추();
+    깨우기();
+    setTimeout(function () { try { f.src = 'about:blank'; } catch (e) {} f.remove(); 깨우기(); }, 500);
+  }
+  function 깨우기() {
+    var m = 층[층.length - 1]; if (!m) return;
+    m.style.pointerEvents = 'auto'; m.style.visibility = 'visible';
+    try { m.focus(); } catch (e) {}
+    m.style.transform = 'translateZ(0)'; // 맨 위 화면을 다시 그려 터치가 가는 곳을 새로 잡게
+    requestAnimationFrame(function () { requestAnimationFrame(function () { m.style.transform = ''; }); });
   }
   function 단추() { $('back').style.display = 층.length > 1 ? 'block' : 'none'; }
-  $('back').onclick = function () { history.back(); };
-  window.addEventListener('popstate', function () { 닫기(); });
+  var 뒤로대기 = null;
+  // 뒤로: 보통은 history.back()이 popstate로 닫지만, 화면 안에서 주소가 바뀐 적이 있으면 그 화면 안에서만 뒤로 가고 닫히지 않을 수 있음 → 0.6초 안에 안 닫히면 직접 닫음
+  function 뒤로() {
+    if (층.length <= 1) return;
+    var 전 = 층.length; clearTimeout(뒤로대기);
+    history.back();
+    뒤로대기 = setTimeout(function () { if (층.length === 전) 닫기(); }, 600);
+  }
+  $('back').onclick = 뒤로;
+  window.addEventListener('popstate', function () { clearTimeout(뒤로대기); 닫기(); });
+  // 앱을 내렸다 다시 올렸을 때도 맨 위 화면을 깨움
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) 깨우기(); });
+  window.addEventListener('pageshow', 깨우기);
   $('btnRetry').onclick = function () { $('help').style.display = 'none'; 기다림.시작 = 0; 층.forEach(function (f) { f.remove(); }); 층 = []; 열기(EOS, false); };
   $('btnHelpClose').onclick = function () { $('help').style.display = 'none'; };
 
@@ -195,8 +224,7 @@
       인사받음 = true; $('help').style.display = 'none'; var 연결초 = 기다림끝();
       try { ev.source.postMessage({ eos: 'shell', v: 2, 연결초: 연결초, 설치: !!앱으로, 기기: 아이폰 ? 'iOS' : /Android/i.test(navigator.userAgent) ? 'Android' : 'PC' }, ev.origin); } catch (e) {}
     } else if (d.eos === 'open' && 우리주소(d.url)) {
-      if (d.replace && 층.length) { 층[층.length - 1].src = d.url; }
-      else if (층.length >= 8) { 층[층.length - 1].src = d.url; } // 너무 많이 겹치지 않게
+      if ((d.replace || 층.length >= 8) && 층.length) 바꿔열기(층[층.length - 1], d.url); // 너무 많이 겹치지 않게
       else 열기(d.url, true);
     } else if (d.eos === 'badge') {
       알림받기(d);
@@ -212,7 +240,7 @@
       허브 = { 창: ev.source, 출처: ev.origin }; if (d.키) 푸시키 = String(d.키);
       알림켜기(true);
     } else if (d.eos === 'close') {
-      if (층.length > 1) history.back();
+      뒤로();
     }
   });
 
